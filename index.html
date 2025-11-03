@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Automated Document Verification</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background: #f4f4f4; }
+        h1 { text-align: center; }
+        form {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+            margin: auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        input[type=file], button {
+            display: block;
+            width: 100%;
+            margin: 10px 0;
+            padding: 8px;
+        }
+        video, canvas {
+            width: 100%;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .view-link {
+            display: block;
+            text-align: center;
+            background: #4CAF50;
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 15px;
+            text-decoration: none;
+        }
+        pre {
+            background: #e8e8e8;
+            padding: 10px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>Automated Document Verification</h1>
+    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+        <label><b>Upload from File:</b></label>
+        <input type="file" name="document" accept="image/*">
+
+        <hr>
+        <label><b>OR Capture from Camera:</b></label><br>
+        <video id="camera" autoplay></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+        <input type="hidden" name="captured_image" id="captured_image">
+        <button type="button" id="captureBtn">📸 Capture Photo</button>
+
+        <button type="submit">Upload and Verify</button>
+    </form>
+
+    <a href="/view" class="view-link">View Stored Data</a>
+
+    {% if result %}
+        <h3>Extracted Information:</h3>
+        <ul>
+            {% for key, value in result.items() %}
+                <li><b>{{ key }}:</b> {{ value }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    {% if ocr_text %}
+        <h3>OCR Extracted Text:</h3>
+        <pre>{{ ocr_text }}</pre>
+    {% endif %}
+
+    <script>
+        const video = document.getElementById('camera');
+        const canvas = document.getElementById('canvas');
+        const captureBtn = document.getElementById('captureBtn');
+        const capturedInput = document.getElementById('captured_image');
+
+        // Start camera
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => { video.srcObject = stream; })
+            .catch(err => { console.error("Camera access denied:", err); });
+
+        // Capture image
+        captureBtn.addEventListener('click', () => {
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const dataUrl = canvas.toDataURL('image/jpeg');
+            capturedInput.value = dataUrl;
+            alert("📸 Image captured successfully! Now click 'Upload and Verify'.");
+        });
+    </script>
+</body>
+</html>
